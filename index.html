@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Halyk Onboarding — прототип</title>
+<style>
+:root{
+  --teal:#00A19C; --teal-light:#1AC2B1; --yellow:#F5A623;
+  --bg:#EFF3F2; --card:#fff; --ink:#16201E; --muted:#5b6b67;
+  --line:#e2e8e6; --radius:18px;
+  --ok:#2bb673; --warn:#f5a623; --err:#e15554;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.45}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--teal-light);outline-offset:2px;border-radius:6px}
+a{color:var(--teal)}
+
+.topbar{background:linear-gradient(110deg,var(--teal),var(--teal-light));color:#fff;
+  padding:14px 22px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:30;
+  box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.wordmark{font-weight:800;font-size:21px;letter-spacing:-.5px}
+.wordmark .dot{color:var(--yellow)}
+.role-toggle{margin-left:auto;display:flex;gap:6px;background:rgba(255,255,255,.16);
+  padding:4px;border-radius:999px}
+.role-toggle button{background:transparent;color:#fff;border:none;padding:7px 16px;
+  border-radius:999px;font-size:13px;font-weight:700}
+.role-toggle button.active{background:#fff;color:var(--teal)}
+.concept-tag{font-size:11px;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:999px;font-weight:600}
+
+.wrap{max-width:920px;margin:0 auto;padding:24px 18px 80px}
+.card{background:var(--card);border-radius:var(--radius);padding:22px;margin-bottom:16px;
+  box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card h2{margin:0 0 4px;font-size:19px}
+.card h3{margin:0 0 10px;font-size:16px}
+.hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+label{font-size:13px;font-weight:700;display:block;margin:0 0 6px}
+input[type=text],input[type=number],textarea,select{width:100%;padding:11px 13px;
+  border:1px solid var(--line);border-radius:12px;font-size:14px;font-family:inherit;
+  background:#fafcfb;color:var(--ink)}
+textarea{resize:vertical;min-height:80px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1;min-width:140px}
+
+.btn{background:var(--teal);color:#fff;border:none;padding:11px 18px;border-radius:12px;
+  font-weight:700;font-size:14px}
+.btn:hover{background:#008b87}
+.btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+.btn.yellow{background:var(--yellow);color:#3a2c05}
+.btn.yellow:hover{background:#e3970f}
+.btn.sm{padding:7px 12px;font-size:13px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.subtabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.subtabs button{background:var(--card);border:1px solid var(--line);padding:9px 16px;
+  border-radius:999px;font-weight:700;font-size:13px;color:var(--muted)}
+.subtabs button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;
+  background:#e6f5f3;color:var(--teal);margin-left:4px}
+.badge.values{background:#fff4dd;color:#9a6a04}
+.badge.quiz{background:#fde9e8;color:#b23a39}
+
+/* module preview list */
+.mod-item{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);
+  border-radius:14px;padding:14px;margin-bottom:10px;background:#fbfdfc}
+.mod-item .ic{font-size:26px;flex:none;width:44px;height:44px;border-radius:12px;
+  background:#e6f5f3;display:flex;align-items:center;justify-content:center}
+.mod-item .meta{font-size:12px;color:var(--muted);margin-top:3px}
+.mod-item .num{font-weight:800;color:var(--teal);margin-right:6px}
+.mod-item .del{margin-left:auto;background:#eef3f2;border:none;border-radius:8px;width:32px;
+  height:32px;font-size:15px;color:var(--muted)}
+.mod-item .del:hover{background:#fde9e8;color:var(--err)}
+
+/* trainings */
+.train-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.train-card{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fbfdfc;
+  display:flex;flex-direction:column}
+.train-card .ic{font-size:24px}
+.train-card .t-title{font-weight:800;font-size:15px;margin:6px 0 4px}
+.train-card .t-desc{font-size:13px;color:var(--muted);flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{font-size:11px;font-weight:700;background:#eef3f2;color:var(--muted);padding:3px 9px;border-radius:999px}
+.train-card .t-foot{display:flex;gap:8px;align-items:center;margin-top:10px}
+.train-card .del{background:#eef3f2;border:none;border-radius:8px;width:32px;height:32px;
+  font-size:14px;color:var(--muted)}
+.train-card .del:hover{background:#fde9e8;color:var(--err)}
+
+/* employee onboarding */
+.ob-layout{display:flex;gap:18px;align-items:flex-start}
+.ob-nav{flex:0 0 240px}
+.ob-nav .progress{background:#eef3f2;border-radius:999px;height:10px;overflow:hidden;margin-bottom:14px}
+.ob-nav .progress span{display:block;height:100%;background:var(--teal);border-radius:999px;transition:width .3s}
+.step{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;font-size:13px;
+  font-weight:600;color:var(--muted);margin-bottom:4px}
+.step .dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;
+  display:flex;align-items:center;justify-content:center;font-size:12px;background:#fff}
+.step.active{background:#e6f5f3;color:var(--ink)}
+.step.active .dot{border-color:var(--teal);color:var(--teal)}
+.step.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.step.done{color:var(--ink)}
+.ob-content{flex:1;min-width:0}
+.section{margin-bottom:18px}
+.section h4{margin:0 0 6px;font-size:15px}
+.section p{margin:0;font-size:14px;color:#33433f}
+.keypoints{background:#f4faf9;border-left:3px solid var(--teal);border-radius:0 12px 12px 0;
+  padding:14px 16px;margin:16px 0}
+.keypoints h4{margin:0 0 8px;font-size:14px;color:var(--teal)}
+.keypoints ul{margin:0;padding-left:18px;font-size:13px}
+.keypoints li{margin-bottom:5px}
+.values-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0}
+.value-card{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fbfdfc;text-align:center}
+.value-card .vic{font-size:30px}
+.value-card .vname{font-weight:800;margin:6px 0 4px;font-size:15px}
+.value-card .vdesc{font-size:12px;color:var(--muted)}
+
+.quiz{background:#fff8ef;border:1px solid #f3e2c4;border-radius:14px;padding:16px;margin:16px 0}
+.quiz .q{font-weight:700;margin-bottom:10px;font-size:14px}
+.quiz .opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;
+  border-radius:12px;padding:11px 14px;margin-bottom:8px;font-size:14px;font-weight:600;color:var(--ink)}
+.quiz .opt.sel{border-color:var(--teal)}
+.quiz .opt.correct{background:#eafaf1;border-color:var(--ok);color:#1c7a4d}
+.quiz .opt.wrong{background:#fdecec;border-color:var(--err);color:#a83230}
+.quiz .verdict{font-size:13px;font-weight:700;margin-top:4px}
+.readrow{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:14px;font-weight:600}
+.readrow input{width:18px;height:18px;accent-color:var(--teal)}
+
+.ob-start{text-align:center;padding:30px 20px}
+.ob-start .big{font-size:54px}
+.finish{text-align:center;padding:36px 20px}
+.finish .big{font-size:60px}
+.done-banner{display:inline-block;background:#eafaf1;color:#1c7a4d;font-weight:700;
+  padding:8px 18px;border-radius:999px;margin:10px 0}
+
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filter-row button{background:#fff;border:1px solid var(--line);padding:7px 14px;border-radius:999px;
+  font-size:13px;font-weight:700;color:var(--muted)}
+.filter-row button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+
+.foot{text-align:center;font-size:11px;color:var(--muted);padding:20px}
+.loader{display:inline-block;width:16px;height:16px;border:2px solid #fff;border-top-color:transparent;
+  border-radius:50%;animation:spin .7s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error-box{background:#fdecec;border:1px solid #f3c4c4;color:#a83230;border-radius:12px;
+  padding:12px 14px;font-size:13px;margin-top:10px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);
+  color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;z-index:100;
+  box-shadow:0 6px 20px rgba(0,0,0,.25);transition:opacity .3s}
+
+@media (max-width:680px){
+  .ob-layout{flex-direction:column}
+  .ob-nav{flex:1 1 auto;width:100%}
+  .ob-nav .steps{display:flex;overflow-x:auto;gap:6px;padding-bottom:6px}
+  .ob-nav .step{flex:none}
+}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wordmark">Halyk<span class="dot">·</span><span style="font-weight:600">Onboarding</span></div>
+  <div class="role-toggle" role="tablist">
+    <button id="roleAdmin" role="tab" class="active" onclick="setRole('admin')">Администратор</button>
+    <button id="roleEmp" role="tab" onclick="setRole('emp')">Сотрудник</button>
+  </div>
+  <span class="concept-tag">демо-концепт · не аффилирован с банком</span>
+</div>
+
+<div class="wrap" id="app"></div>
+<div class="foot">Halyk Onboarding — клиентский прототип. Контент-примеры требуют согласования с банком.</div>
+
+<script>
+/* =========================================================
+   Halyk Onboarding — single-file prototype
+   ========================================================= */
+let uid=0; const nid=p=>(p||'x')+(++uid)+Math.random().toString(36).slice(2,5);
+
+/* ---------------- default program (template) ---------------- */
+function templateModules(){return[
+  {id:nid('m'),icon:'👋',title:'Добро пожаловать в Halyk',duration:'10 мин',
+    sections:[
+      {heading:'Рады видеть вас в команде',body:'Halyk — один из крупнейших финансовых институтов Казахстана. Вы присоединились к команде, которая каждый день помогает миллионам клиентов. Этот онбординг проведёт вас по ключевым темам первых дней.'},
+      {heading:'Как устроена адаптация',body:'Программа состоит из нескольких модулей. После каждого — короткая проверка усвоения. Пройдите их по порядку в течение первой недели.'}],
+    keyPoints:['Адаптация занимает первую неделю','После каждого модуля — мини-тест','Прогресс виден слева'],
+    quiz:{question:'Что нужно сделать после каждого модуля?',options:['Ничего','Пройти мини-тест','Позвонить в HR'],correctIndex:1}},
+  {id:nid('m'),icon:'💎',title:'О банке и наши ценности',duration:'15 мин',
+    sections:[
+      {heading:'Кто мы',body:'Halyk обслуживает розничных и корпоративных клиентов по всей стране — от повседневных платежей до крупного бизнеса. Наша устойчивость строится на доверии клиентов.'},
+      {heading:'Зачем нам ценности',body:'Ценности — это то, как мы принимаем решения каждый день. Они помогают действовать одинаково честно и качественно вне зависимости от роли.'}],
+    values:[
+      {icon:'🎯',name:'Клиент в центре',desc:'Решения начинаем с пользы для клиента'},
+      {icon:'🛡',name:'Надёжность',desc:'Держим слово и защищаем доверенное'},
+      {icon:'🤝',name:'Честность',desc:'Открыты и прозрачны в действиях'},
+      {icon:'⚖️',name:'Ответственность',desc:'Отвечаем за результат своей работы'}],
+    keyPoints:['Четыре ценности: клиент, надёжность, честность, ответственность','Ценности применимы к любой роли'],
+    quiz:{question:'С чего мы начинаем принятие решений?',options:['С выгоды банка','С пользы для клиента','С указаний руководителя'],correctIndex:1}},
+  {id:nid('m'),icon:'🔐',title:'Безопасность и комплаенс',duration:'12 мин',
+    sections:[
+      {heading:'Банковская тайна',body:'Данные клиентов — охраняемая законом информация. Не передавайте их третьим лицам и не обсуждайте вне рабочих систем.'},
+      {heading:'Информационная безопасность',body:'Не сообщайте пароли, остерегайтесь фишинга, блокируйте рабочую станцию при отходе. О подозрительных письмах сообщайте в ИБ.'}],
+    keyPoints:['Данные клиентов — банковская тайна','Пароли никому не сообщаются','О фишинге сообщать в ИБ'],
+    quiz:{question:'Что делать с подозрительным письмом?',options:['Перейти по ссылке','Удалить и забыть','Сообщить в ИБ'],correctIndex:2}},
+  {id:nid('m'),icon:'📅',title:'Ваша первая неделя',duration:'8 мин',
+    sections:[
+      {heading:'Чек-лист первых дней',body:'Получите доступы, познакомьтесь с наставником и командой, изучите рабочие инструменты и расписание встреч.'},
+      {heading:'К кому обращаться',body:'По рабочим вопросам — к наставнику, по кадровым — к HR, по техническим — в поддержку. Не стесняйтесь задавать вопросы.'}],
+    keyPoints:['Получить доступы и инструменты','Познакомиться с наставником','Вопросы — это нормально'],
+    quiz:{question:'К кому идти с кадровым вопросом?',options:['К наставнику','В HR','В техподдержку'],correctIndex:1}},
+];}
+
+/* ---------------- default trainings ---------------- */
+function templateTrainings(){return[
+  {id:nid('t'),icon:'💳',title:'Продуктовая линейка банка',category:'Продукты',level:'Начальный',duration:'2 ч',format:'Онлайн',desc:'Обзор ключевых продуктов: карты, депозиты, кредиты, цифровые сервисы.'},
+  {id:nid('t'),icon:'🎧',title:'Сервис и работа с клиентом',category:'Сервис',level:'Начальный',duration:'3 ч',format:'Гибрид',desc:'Стандарты обслуживания, работа с возражениями, эмпатия.'},
+  {id:nid('t'),icon:'🔐',title:'Кибербезопасность для сотрудников',category:'Безопасность',level:'Начальный',duration:'1.5 ч',format:'Онлайн',desc:'Фишинг, пароли, защита данных клиентов на практике.'},
+  {id:nid('t'),icon:'🗣',title:'Эффективная коммуникация',category:'Софт-скиллы',level:'Средний',duration:'4 ч',format:'Очно',desc:'Обратная связь, переговоры, работа в команде.'},
+  {id:nid('t'),icon:'⏱',title:'Тайм-менеджмент',category:'Софт-скиллы',level:'Начальный',duration:'2 ч',format:'Онлайн',desc:'Приоритизация, фокус, управление задачами.'},
+  {id:nid('t'),icon:'👥',title:'Основы лидерства',category:'Лидерство',level:'Продвинутый',duration:'6 ч',format:'Очно',desc:'Управление командой, делегирование, мотивация.'},
+];}
+
+/* ---------------- state ---------------- */
+let role='admin';
+let adminTab='ai';
+let modules=templateModules();
+let trainings=templateTrainings();
+let emp={ name:'', step:-1, readDone:{}, quizPick:{}, enrolled:{} }; // step -1 = start screen
+let trainFilter='Все';
+
+/* ---------------- router ---------------- */
+function setRole(r){
+  role=r;
+  document.getElementById('roleAdmin').classList.toggle('active',r==='admin');
+  document.getElementById('roleEmp').classList.toggle('active',r==='emp');
+  document.getElementById('roleAdmin').setAttribute('aria-selected',r==='admin');
+  document.getElementById('roleEmp').setAttribute('aria-selected',r==='emp');
+  render();
+}
+function render(){ document.getElementById('app').innerHTML = role==='admin'?viewAdmin():viewEmp(); }
+
+/* ===================== ADMIN ===================== */
+function viewAdmin(){
+  return `
+  <div class="subtabs">
+    <button class="${adminTab==='ai'?'active':''}" onclick="adminTab='ai';render()">⚙️ Контент</button>
+    <button class="${adminTab==='train'?'active':''}" onclick="adminTab='train';render()">🎓 Тренинги</button>
+  </div>
+  ${adminTab==='ai'?adminContent():adminTrainings()}`;
+}
+
+function adminContent(){
+  const list=modules.map((m,i)=>`
+    <div class="mod-item">
+      <div class="ic">${m.icon||'📘'}</div>
+      <div style="flex:1;min-width:0">
+        <div><span class="num">${i+1}.</span><b>${esc(m.title)}</b></div>
+        <div class="meta">⏱ ${esc(m.duration||'—')} · ${(m.sections||[]).length} разделов
+          ${m.values?'<span class="badge values">ценности</span>':''}
+          ${m.quiz?'<span class="badge quiz">тест</span>':''}</div>
+      </div>
+      <button class="del" title="Удалить" onclick="delModule('${m.id}')">🗑</button>
+    </div>`).join('');
+  return `
+  <div class="card">
+    <h2>Генерация ИИ</h2>
+    <p class="hint">Соберите программу под конкретную роль за один клик. Новый контент заменит текущий.</p>
+    <div class="row">
+      <div><label>Должность</label><input type="text" id="aiRole" value="Менеджер по обслуживанию"></div>
+      <div><label>Отдел</label><input type="text" id="aiDept" value="Розничный блок"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Тон</label>
+        <select id="aiTone">
+          <option value="дружелюбный">Дружелюбный</option>
+          <option value="официальный">Официальный</option>
+          <option value="мотивирующий">Мотивирующий</option>
+        </select></div>
+      <div><label>Число модулей</label>
+        <select id="aiCount"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div>
+    </div>
+    <button class="btn yellow block" style="margin-top:14px" id="genBtn" onclick="genProgram()">✨ Сгенерировать программу</button>
+    <p class="hint" style="margin:10px 0 0">Для реальной генерации <a href="#" onclick="setApiKey();return false">укажите Anthropic API-ключ</a> — иначе соберётся демо-программа под роль.</p>
+    <div id="genErr"></div>
+  </div>
+
+  <div class="card">
+    <h2>Загрузка из файла</h2>
+    <p class="hint">.md / .txt — заголовки <code>#</code> становятся модулями; .json — массив модулей (title, sections, keyPoints, values, quiz).</p>
+    <input type="file" accept=".md,.txt,.json" onchange="importFile(event)">
+  </div>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <h2 style="margin:0">Превью программы <span class="badge">${modules.length} модулей</span></h2>
+      <div style="display:flex;gap:8px">
+        <button class="btn ghost sm" onclick="resetTemplate()">Сбросить к шаблону</button>
+        <button class="btn sm" onclick="preview()">👁 Предпросмотр</button>
+      </div>
+    </div>
+    <div style="margin-top:14px">${list||'<p class="hint">Нет модулей — сгенерируйте или загрузите.</p>'}</div>
+  </div>`;
+}
+
+function adminTrainings(){
+  const cards=trainings.map(t=>trainCard(t,true)).join('');
+  return `
+  <div class="card">
+    <h2>Каталог тренингов</h2>
+    <p class="hint">Подберите тренинги под роль и уберите нерелевантные — сотрудник увидит каталог после онбординга.</p>
+    <div class="row">
+      <div><label>Должность</label><input type="text" id="trRole" value="Менеджер по обслуживанию"></div>
+      <div><label>Отдел</label><input type="text" id="trDept" value="Розничный блок"></div>
+      <div style="align-self:flex-end;flex:0 0 220px">
+        <button class="btn yellow block" id="trBtn" onclick="genTrainings()">✨ Подобрать под роль</button>
+      </div>
+    </div>
+    <div id="trErr"></div>
+  </div>
+  <div class="card">
+    <h3>Тренинги <span class="badge">${trainings.length}</span></h3>
+    <div class="train-grid">${cards||'<p class="hint">Каталог пуст.</p>'}</div>
+  </div>`;
+}
+function trainCard(t,admin){
+  return `<div class="train-card">
+    <div class="ic">${t.icon||'🎓'}</div>
+    <div class="t-title">${esc(t.title)}</div>
+    <div class="t-desc">${esc(t.desc||'')}</div>
+    <div class="chips">
+      <span class="chip">${esc(t.category)}</span>
+      <span class="chip">${esc(t.level)}</span>
+      <span class="chip">⏱ ${esc(t.duration)}</span>
+      <span class="chip">${esc(t.format)}</span>
+    </div>
+    <div class="t-foot">
+      ${admin
+        ? `<button class="del" title="Удалить" onclick="delTraining('${t.id}')">🗑</button>`
+        : `<button class="btn sm ${emp.enrolled[t.id]?'':'block'}" style="${emp.enrolled[t.id]?'background:var(--ok)':''}"
+              onclick="toggleEnroll('${t.id}')">${emp.enrolled[t.id]?'✓ Вы записаны':'Записаться'}</button>`}
+    </div>
+  </div>`;
+}
+
+/* ---- admin actions ---- */
+function delModule(id){ modules=modules.filter(m=>m.id!==id); render(); }
+function delTraining(id){ trainings=trainings.filter(t=>t.id!==id); render(); }
+function resetTemplate(){ modules=templateModules(); render(); toast('Шаблон восстановлен'); }
+function preview(){ emp={name:'',step:-1,readDone:{},quizPick:{},enrolled:{}}; setRole('emp'); }
+
+/* ---- import ---- */
+function importFile(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      if(f.name.endsWith('.json')){
+        const d=JSON.parse(r.result);
+        const arr=Array.isArray(d)?d:d.modules;
+        if(!Array.isArray(arr)) throw 0;
+        modules=arr.map(m=>normModule(m));
+      }else{
+        modules=parseMarkdown(r.result);
+        if(!modules.length) throw 0;
+      }
+      render(); toast('Загружено: '+modules.length+' модулей');
+    }catch(err){ showErr('genErr','Не удалось разобрать файл. Проверьте формат (.md/.txt с # заголовками или .json).'); }
+  };
+  r.readAsText(f);
+}
+function normModule(m){
+  return {id:nid('m'),icon:m.icon||'📘',title:m.title||'Модуль',duration:m.duration||'10 мин',
+    sections:(m.sections||[]).map(s=>typeof s==='string'?{heading:'',body:s}:{heading:s.heading||'',body:s.body||''}),
+    keyPoints:m.keyPoints||[], values:m.values||null,
+    quiz:m.quiz&&m.quiz.question?{question:m.quiz.question,options:m.quiz.options||[],correctIndex:m.quiz.correctIndex??0}:null};
+}
+function parseMarkdown(txt){
+  const lines=txt.split(/\r?\n/);
+  const mods=[]; let cur=null;
+  for(const ln of lines){
+    const h=ln.match(/^#\s+(.+)/);
+    if(h){ if(cur)mods.push(cur); cur={id:nid('m'),icon:'📘',title:h[1].trim(),duration:'10 мин',sections:[],keyPoints:[],values:null,quiz:null}; }
+    else if(cur && ln.trim()){
+      const sh=ln.match(/^##\s+(.+)/);
+      if(sh) cur.sections.push({heading:sh[1].trim(),body:''});
+      else if(cur.sections.length) cur.sections[cur.sections.length-1].body+=(cur.sections[cur.sections.length-1].body?' ':'')+ln.trim();
+      else cur.sections.push({heading:'',body:ln.trim()});
+    }
+  }
+  if(cur)mods.push(cur);
+  return mods;
+}
+
+/* ---- AI ---- */
+function setApiKey(){
+  const k=prompt('Anthropic API key (sk-ant-...). Хранится только в этой вкладке.',localStorage.getItem('anthropic_key')||'');
+  if(k!==null){ localStorage.setItem('anthropic_key',k.trim()); toast('Ключ сохранён локально'); }
+}
+async function callClaude(sys,user,maxTok){
+  const key=localStorage.getItem('anthropic_key');
+  if(!key) throw new Error('no-key');
+  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+    headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-fable-5',max_tokens:maxTok||2500,system:sys,
+      messages:[{role:'user',content:user}]})});
+  if(!res.ok) throw new Error('http '+res.status);
+  const data=await res.json();
+  const txt=data.content.map(c=>c.text).join('');
+  return JSON.parse(txt.slice(txt.indexOf('['),txt.lastIndexOf(']')+1));
+}
+async function genProgram(){
+  const r=val('aiRole'),d=val('aiDept'),tone=val('aiTone'),n=+val('aiCount');
+  clearErr('genErr'); const btn=document.getElementById('genBtn');
+  const sys='Ты методист онбординга банка Halyk. Верни ТОЛЬКО JSON-массив модулей адаптации. '
+    +'Каждый модуль: {"icon":"эмодзи","title":"...","duration":"N мин","sections":[{"heading":"...","body":"..."}],'
+    +'"keyPoints":["..."],"values":[{"icon":"","name":"","desc":""}] или null,'
+    +'"quiz":{"question":"...","options":["..."],"correctIndex":0}}. Один модуль про ценности с values. На русском.';
+  if(localStorage.getItem('anthropic_key')){
+    btn.innerHTML='<span class="loader"></span>Генерация…'; btn.disabled=true;
+    try{
+      const arr=await callClaude(sys,`Должность: ${r}. Отдел: ${d}. Тон: ${tone}. Модулей: ${n}.`);
+      modules=arr.slice(0,n).map(normModule); render(); toast('Программа готова'); return;
+    }catch(e){ showErr('genErr','Сбой генерации ('+e.message+'). Текущий контент сохранён, собрана демо-программа.'); }
+    finally{ btn.innerHTML='✨ Сгенерировать программу'; btn.disabled=false; }
+  }
+  modules=demoProgram(r,d,tone,n); render(); toast('Демо-программа под роль готова');
+}
+function demoProgram(r,d,tone,n){
+  const base=templateModules();
+  base[0].sections[0].body=`Добро пожаловать на позицию «${r}» в подразделение «${d}». Этот онбординг подготовлен под вашу роль (${tone} тон).`;
+  base[0].title=`Добро пожаловать, ${r}`;
+  const roleMod={id:nid('m'),icon:'🧭',title:`Ваша роль: ${r}`,duration:'12 мин',
+    sections:[{heading:'Чем вы занимаетесь',body:`Ключевые задачи позиции «${r}» в «${d}»: ежедневная работа с клиентами и процессами подразделения, соблюдение стандартов банка.`},
+      {heading:'Ожидания на испытательном сроке',body:'В первый период важно освоить инструменты, регламенты и наладить контакт с командой.'}],
+    keyPoints:[`Понимать задачи роли «${r}»`,'Соблюдать стандарты Halyk'],values:null,
+    quiz:{question:'Что важно в первый период?',options:['Только результат','Освоить инструменты и регламенты','Ничего особенного'],correctIndex:1}};
+  const out=[base[0],base[1],roleMod,base[2],base[3]];
+  return out.slice(0,Math.max(3,Math.min(6,n)));
+}
+async function genTrainings(){
+  const r=val('trRole'),d=val('trDept'); clearErr('trErr');
+  const btn=document.getElementById('trBtn');
+  const sys='Ты L&D-методист банка Halyk. Верни ТОЛЬКО JSON-массив тренингов. '
+    +'Каждый: {"icon":"эмодзи","title":"...","category":"Продукты|Сервис|Безопасность|Софт-скиллы|Лидерство",'
+    +'"level":"Начальный|Средний|Продвинутый","duration":"N ч","format":"Онлайн|Очно|Гибрид","desc":"..."}. На русском, 6 штук.';
+  if(localStorage.getItem('anthropic_key')){
+    btn.innerHTML='<span class="loader"></span>Подбор…'; btn.disabled=true;
+    try{ const arr=await callClaude(sys,`Должность: ${r}. Отдел: ${d}.`);
+      trainings=arr.map(t=>({id:nid('t'),icon:t.icon||'🎓',title:t.title||'Тренинг',category:t.category||'Софт-скиллы',
+        level:t.level||'Начальный',duration:t.duration||'2 ч',format:t.format||'Онлайн',desc:t.desc||''}));
+      render(); toast('Каталог подобран'); return;
+    }catch(e){ showErr('trErr','Сбой подбора ('+e.message+'). Показан демо-каталог.'); }
+    finally{ btn.innerHTML='✨ Подобрать под роль'; btn.disabled=false; }
+  }
+  trainings=templateTrainings(); render(); toast('Демо-каталог под роль');
+}
+
+/* ===================== EMPLOYEE ===================== */
+function viewEmp(){
+  if(emp.step===-1) return empStart();
+  if(emp.step>=modules.length) return empFinish();
+  return empModule();
+}
+function empStart(){
+  const total=modules.length;
+  const mins=modules.reduce((a,m)=>a+(parseInt(m.duration)||10),0);
+  return `<div class="card ob-start">
+    <div class="big">🚀</div>
+    <h2>Добро пожаловать в Halyk!</h2>
+    <p class="hint">Вас ждёт ${total} ${plural(total,'модуль','модуля','модулей')} · около ${mins} минут.</p>
+    <div style="max-width:360px;margin:0 auto;text-align:left">
+      <label>Как к вам обращаться?</label>
+      <input type="text" id="empName" value="${esc(emp.name)}" placeholder="Ваше имя" oninput="emp.name=this.value">
+    </div>
+    <button class="btn block" style="max-width:360px;margin:16px auto 0" onclick="startOb()">Начать онбординг →</button>
+  </div>`;
+}
+function startOb(){ emp.name=val('empName')||''; emp.step=0; render(); }
+
+function empModule(){
+  const m=modules[emp.step];
+  const steps=modules.map((mm,i)=>{
+    const cls=i<emp.step?'done':(i===emp.step?'active':'');
+    const mark=i<emp.step?'✓':(i+1);
+    return `<div class="step ${cls}"><span class="dot">${mark}</span><span>${esc(mm.title)}</span></div>`;
+  }).join('');
+  const pct=Math.round(emp.step/modules.length*100);
+
+  const sections=(m.sections||[]).map(s=>`<div class="section">
+    ${s.heading?`<h4>${esc(s.heading)}</h4>`:''}<p>${esc(s.body)}</p></div>`).join('');
+  const values=m.values?`<div class="values-grid">${m.values.map(v=>`
+    <div class="value-card"><div class="vic">${v.icon||'💎'}</div>
+      <div class="vname">${esc(v.name)}</div><div class="vdesc">${esc(v.desc)}</div></div>`).join('')}</div>`:'';
+  const keypoints=(m.keyPoints&&m.keyPoints.length)?`<div class="keypoints"><h4>📌 Главное</h4>
+    <ul>${m.keyPoints.map(k=>`<li>${esc(k)}</li>`).join('')}</ul></div>`:'';
+
+  let quizBlock='', quizOk=true;
+  if(m.quiz){
+    const pick=emp.quizPick[m.id];
+    quizOk = pick===m.quiz.correctIndex;
+    const opts=m.quiz.options.map((o,i)=>{
+      let cls='opt';
+      if(pick!==undefined){ if(i===m.quiz.correctIndex)cls+=' correct'; else if(i===pick)cls+=' wrong'; }
+      else if(pick===i)cls+=' sel';
+      return `<button class="${cls}" onclick="pickQuiz('${m.id}',${i})">${esc(o)}</button>`;
+    }).join('');
+    const verdict = pick===undefined?'' :
+      quizOk?'<div class="verdict" style="color:var(--ok)">✓ Верно!</div>'
+            :'<div class="verdict" style="color:var(--err)">Неверно — попробуйте ещё раз.</div>';
+    quizBlock=`<div class="quiz"><div class="q">📝 ${esc(m.quiz.question)}</div>${opts}${verdict}</div>`;
+  }
+
+  const readDone=!!emp.readDone[m.id];
+  const canNext = quizOk && readDone;
+  const last = emp.step===modules.length-1;
+
+  return `<div class="card"><div class="ob-layout">
+    <div class="ob-nav">
+      <div class="progress"><span style="width:${pct}%"></span></div>
+      <div class="steps">${steps}</div>
+    </div>
+    <div class="ob-content">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        <div style="font-size:30px">${m.icon||'📘'}</div>
+        <div><h2 style="margin:0">${esc(m.title)}</h2><div class="hint" style="margin:0">⏱ ${esc(m.duration||'')}</div></div>
+      </div>
+      ${sections}${values}${keypoints}${quizBlock}
+      <div class="readrow">
+        <input type="checkbox" id="readChk" ${readDone?'checked':''} onchange="emp.readDone['${m.id}']=this.checked;render()">
+        <label for="readChk" style="margin:0">Я ознакомился с материалом</label>
+      </div>
+      <div class="row">
+        ${emp.step>0?`<button class="btn ghost" style="flex:0 0 auto" onclick="emp.step--;render()">← Назад</button>`:''}
+        <button class="btn" onclick="nextStep()" ${canNext?'':'disabled'}>
+          ${last?'Завершить онбординг':'Следующий модуль →'}</button>
+      </div>
+      ${!canNext?`<p class="hint" style="margin-top:8px">${m.quiz&&!quizOk?'Ответьте на тест верно и отметьте ознакомление, чтобы продолжить.':'Отметьте «ознакомился», чтобы продолжить.'}</p>`:''}
+    </div>
+  </div></div>`;
+}
+function pickQuiz(id,i){ emp.quizPick[id]=i; render(); }
+function nextStep(){ emp.step++; render(); }
+
+function empFinish(){
+  const cats=['Все',...new Set(trainings.map(t=>t.category))];
+  const filtered=trainFilter==='Все'?trainings:trainings.filter(t=>t.category===trainFilter);
+  const enrolledCount=Object.values(emp.enrolled).filter(Boolean).length;
+  const cards=filtered.map(t=>trainCard(t,false)).join('');
+  return `
+  <div class="card finish">
+    <div class="big">🎉</div>
+    <h2>Поздравляем${emp.name?', '+esc(emp.name):''}!</h2>
+    <div class="done-banner">✓ Онбординг завершён</div>
+    <p class="hint">Вы прошли все модули. Теперь выберите тренинги для развития.</p>
+  </div>
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <h2 style="margin:0">🎓 Каталог тренингов</h2>
+      <span class="badge">Записей: ${enrolledCount}</span>
+    </div>
+    <div class="filter-row" style="margin-top:14px">
+      ${cats.map(c=>`<button class="${trainFilter===c?'active':''}" onclick="trainFilter='${c}';render()">${esc(c)}</button>`).join('')}
+    </div>
+    <div class="train-grid">${cards||'<p class="hint">Нет тренингов в этой категории.</p>'}</div>
+    <button class="btn ghost sm" style="margin-top:16px" onclick="emp={name:emp.name,step:-1,readDone:{},quizPick:{},enrolled:emp.enrolled};render()">↺ Пройти заново</button>
+  </div>`;
+}
+function toggleEnroll(id){ emp.enrolled[id]=!emp.enrolled[id]; render();
+  toast(emp.enrolled[id]?'Вы записаны на тренинг':'Запись отменена'); }
+
+/* ===================== helpers ===================== */
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function val(id){const e=document.getElementById(id);return e?e.value.trim():'';}
+function plural(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<10||h>=20)?b:c;}
+function showErr(id,msg){const e=document.getElementById(id);if(e)e.innerHTML=`<div class="error-box">⚠️ ${esc(msg)}</div>`;}
+function clearErr(id){const e=document.getElementById(id);if(e)e.innerHTML='';}
+let _t;
+function toast(msg){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t);}
+  t.textContent=msg;t.style.opacity='1';clearTimeout(_t);_t=setTimeout(()=>t.style.opacity='0',2200);}
+
+render();
+</script>
+</body>
+</html>
