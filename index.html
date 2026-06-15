@@ -224,11 +224,23 @@ function templateTrainings(){return[
   {id:nid('t'),icon:'👥',title:'Основы лидерства',category:'Лидерство',level:'Продвинутый',duration:'6 ч',format:'Очно',desc:'Управление командой, делегирование, мотивация.'},
 ];}
 
+/* ---------------- default benefits ---------------- */
+function templateBenefits(){return[
+  {id:nid('b'),icon:'🏥',title:'Медицинская страховка (ДМС)',category:'Здоровье',desc:'Расширенный полис ДМС для сотрудника со второго месяца работы.'},
+  {id:nid('b'),icon:'🏦',title:'Льготные условия по продуктам банка',category:'Финансы',desc:'Сниженные ставки по кредитам и повышенные — по депозитам для сотрудников.'},
+  {id:nid('b'),icon:'🎓',title:'Обучение и сертификации',category:'Развитие',desc:'Оплата профильных курсов и сертификаций по согласованию с руководителем.'},
+  {id:nid('b'),icon:'🏖',title:'Дополнительные дни отдыха',category:'Отдых',desc:'Доп. выходные в день рождения и за выслугу лет.'},
+  {id:nid('b'),icon:'🍎',title:'Корпоративное питание',category:'Комфорт',desc:'Дотация на питание и кофе-поинты в офисах.'},
+  {id:nid('b'),icon:'🧘',title:'Программа благополучия',category:'Здоровье',desc:'Спортзал, психолог, вебинары о ментальном здоровье.'},
+];}
+
 /* ---------------- state ---------------- */
 let role='admin';
 let adminTab='ai';
 let modules=templateModules();
 let trainings=templateTrainings();
+let benefits=templateBenefits();
+let benefitFilter='Все';
 let emp={ name:'', step:-1, readDone:{}, quizPick:{}, enrolled:{} }; // step -1 = start screen
 let trainFilter='Все';
 
@@ -249,8 +261,9 @@ function viewAdmin(){
   <div class="subtabs">
     <button class="${adminTab==='ai'?'active':''}" onclick="adminTab='ai';render()">⚙️ Контент</button>
     <button class="${adminTab==='train'?'active':''}" onclick="adminTab='train';render()">🎓 Тренинги</button>
+    <button class="${adminTab==='benefit'?'active':''}" onclick="adminTab='benefit';render()">🎁 Льготы</button>
   </div>
-  ${adminTab==='ai'?adminContent():adminTrainings()}`;
+  ${adminTab==='ai'?adminContent():adminTab==='train'?adminTrainings():adminBenefits()}`;
 }
 
 function adminContent(){
@@ -346,9 +359,40 @@ function trainCard(t,admin){
   </div>`;
 }
 
+function adminBenefits(){
+  const cards=benefits.map(b=>benefitCard(b,true)).join('');
+  return `
+  <div class="card">
+    <h2>Льготы и бенефиты</h2>
+    <p class="hint">Соберите пакет льгот под роль и уберите неактуальное — сотрудник увидит его после онбординга.</p>
+    <div class="row">
+      <div><label>Должность</label><input type="text" id="bnRole" value="Менеджер по обслуживанию"></div>
+      <div><label>Отдел</label><input type="text" id="bnDept" value="Розничный блок"></div>
+      <div style="align-self:flex-end;flex:0 0 220px">
+        <button class="btn yellow block" id="bnBtn" onclick="genBenefits()">✨ Подобрать под роль</button>
+      </div>
+    </div>
+    <div id="bnErr"></div>
+  </div>
+  <div class="card">
+    <h3>Пакет льгот <span class="badge">${benefits.length}</span></h3>
+    <div class="train-grid">${cards||'<p class="hint">Пакет пуст.</p>'}</div>
+  </div>`;
+}
+function benefitCard(b,admin){
+  return `<div class="train-card">
+    <div class="ic">${b.icon||'🎁'}</div>
+    <div class="t-title">${esc(b.title)}</div>
+    <div class="t-desc">${esc(b.desc||'')}</div>
+    <div class="chips"><span class="chip">${esc(b.category)}</span></div>
+    ${admin?`<div class="t-foot"><button class="del" title="Удалить" onclick="delBenefit('${b.id}')">🗑</button></div>`:''}
+  </div>`;
+}
+
 /* ---- admin actions ---- */
 function delModule(id){ modules=modules.filter(m=>m.id!==id); render(); }
 function delTraining(id){ trainings=trainings.filter(t=>t.id!==id); render(); }
+function delBenefit(id){ benefits=benefits.filter(b=>b.id!==id); render(); }
 function resetTemplate(){ modules=templateModules(); render(); toast('Шаблон восстановлен'); }
 function preview(){ emp={name:'',step:-1,readDone:{},quizPick:{},enrolled:{}}; setRole('emp'); }
 
@@ -459,6 +503,22 @@ async function genTrainings(){
   }
   trainings=templateTrainings(); render(); toast('Демо-каталог под роль');
 }
+async function genBenefits(){
+  const r=val('bnRole'),d=val('bnDept'); clearErr('bnErr');
+  const btn=document.getElementById('bnBtn');
+  const sys='Ты C&B-специалист банка Halyk. Верни ТОЛЬКО JSON-массив льгот сотрудника. '
+    +'Каждая: {"icon":"эмодзи","title":"...","category":"Здоровье|Финансы|Развитие|Отдых|Комфорт","desc":"..."}. На русском, 6 штук.';
+  if(localStorage.getItem('anthropic_key')){
+    btn.innerHTML='<span class="loader"></span>Подбор…'; btn.disabled=true;
+    try{ const arr=await callClaude(sys,`Должность: ${r}. Отдел: ${d}.`);
+      benefits=arr.map(b=>({id:nid('b'),icon:b.icon||'🎁',title:b.title||'Льгота',
+        category:b.category||'Комфорт',desc:b.desc||''}));
+      render(); toast('Пакет льгот подобран'); return;
+    }catch(e){ showErr('bnErr','Сбой подбора ('+e.message+'). Показан демо-пакет.'); }
+    finally{ btn.innerHTML='✨ Подобрать под роль'; btn.disabled=false; }
+  }
+  benefits=templateBenefits(); render(); toast('Демо-пакет льгот под роль');
+}
 
 /* ===================== EMPLOYEE ===================== */
 function viewEmp(){
@@ -567,7 +627,14 @@ function empFinish(){
       ${cats.map(c=>`<button class="${trainFilter===c?'active':''}" onclick="trainFilter='${c}';render()">${esc(c)}</button>`).join('')}
     </div>
     <div class="train-grid">${cards||'<p class="hint">Нет тренингов в этой категории.</p>'}</div>
-    <button class="btn ghost sm" style="margin-top:16px" onclick="emp={name:emp.name,step:-1,readDone:{},quizPick:{},enrolled:emp.enrolled};render()">↺ Пройти заново</button>
+  </div>
+  ${benefits.length?`<div class="card">
+    <h2>🎁 Ваши льготы и бенефиты</h2>
+    <p class="hint">Что вам доступно как сотруднику Halyk.</p>
+    <div class="train-grid">${benefits.map(b=>benefitCard(b,false)).join('')}</div>
+  </div>`:''}
+  <div class="card" style="text-align:center">
+    <button class="btn ghost sm" onclick="emp={name:emp.name,step:-1,readDone:{},quizPick:{},enrolled:emp.enrolled};render()">↺ Пройти заново</button>
   </div>`;
 }
 function toggleEnroll(id){ emp.enrolled[id]=!emp.enrolled[id]; render();
