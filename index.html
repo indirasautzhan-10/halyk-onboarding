@@ -538,7 +538,12 @@ function empStart(){
       <input type="text" id="empName" value="${esc(emp.name)}" placeholder="Ваше имя" oninput="emp.name=this.value">
     </div>
     <button class="btn block" style="max-width:360px;margin:16px auto 0" onclick="startOb()">Начать онбординг →</button>
-  </div>`;
+  </div>
+  ${benefits.length?`<div class="card">
+    <h2>🎁 Что вас ждёт: льготы и бенефиты</h2>
+    <p class="hint">Доступно вам как сотруднику Halyk. Подробнее — после прохождения онбординга.</p>
+    <div class="train-grid">${benefits.map(b=>benefitCard(b,false)).join('')}</div>
+  </div>`:''}`;
 }
 function startOb(){ emp.name=val('empName')||''; emp.step=0; render(); }
 
